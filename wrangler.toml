@@ -1,0 +1,24 @@
+name = "cf-proxy-pool"
+main = "src/index.js"
+compatibility_date = "2026-11-01"
+
+# Cron: refresh + validate a rotating slice every 5 minutes.  Each tick also
+# saves one KV write, so a 5-minute cadence keeps us at ~288 writes/day —
+# comfortably inside the Workers Free KV quota of 1,000 writes/day.
+[triggers]
+crons = ["*/5 * * * *"]
+
+[vars]
+# How many proxies to re-verify on each cron tick (TCP probe, concurrency 5).
+# 600 per 5 minutes cycles the whole pool in about an hour.
+VALIDATE_BATCH = "600"
+# Leave empty to allow unauthenticated /api/refresh (NOT recommended in public).
+# Set it with:  wrangler secret put REFRESH_TOKEN
+REFRESH_TOKEN = ""
+
+# KV is optional but strongly recommended: without it the aggregated pool is
+# stored per-colo in the Cache API, so different regions may serve different
+# snapshots. Create it with:  wrangler kv namespace create PROXY_KV
+[[kv_namespaces]]
+binding = "PROXY_KV"
+id = "a1a942630da24d159e970385985656a4"

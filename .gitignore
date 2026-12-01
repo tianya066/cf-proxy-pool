@@ -1,0 +1,9 @@
+node_modules/
+.wrangler/
+dist/
+.dev.vars
+out/
+.tmp/
+*.log
+.DS_Store
+Thumbs.db
